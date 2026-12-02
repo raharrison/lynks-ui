@@ -4,11 +4,9 @@ import {LockOutlined, LoginOutlined, SafetyOutlined, UserOutlined} from '@ant-de
 import {useQuery, useQueryClient} from '@tanstack/react-query';
 import {useSearchParams} from 'react-router-dom';
 import {useLogin} from '@/hooks/useAuth';
-import {appSsoLoginUrl, checkCurrentUser, exchangeSsoCode, getAuthConfig, ssoLoginUrl} from '@/api/user';
+import {checkCurrentUser, getAuthConfig, ssoLoginUrl} from '@/api/user';
 import {QK} from '@/utils/queryKeys';
 import {safeReturnTo} from '@/utils/returnTo';
-import {isNative} from '@/lib/server';
-import type {SsoReturn} from '@/native/sso';
 
 // The codes the server's single sign-on callback redirects here with
 const SSO_MESSAGES: Record<string, string> = {
@@ -36,8 +34,7 @@ export default function LoginPage() {
     const [searchParams] = useSearchParams();
     const ssoCode = searchParams.get('sso');
     // the app hears back from the browser tab directly, not through the url
-    const [appSsoError, setAppSsoError] = useState<string | null>(null);
-    const ssoMessage = appSsoError ?? (ssoCode ? ssoMessageFor(ssoCode) : null);
+    const ssoMessage = ssoCode ? ssoMessageFor(ssoCode) : null;
     const returnTo = safeReturnTo(searchParams.get('returnTo'));
 
     // Without the config the password form is still the way in, so a failure falls back to it
@@ -54,46 +51,6 @@ export default function LoginPage() {
     // Updating the cache triggers AuthGate's query subscription, which navigates away
     queryClient.setQueryData(QK.user(), user);
     }, [queryClient]);
-
-    useEffect(() => {
-        if (!isNative) return;
-        let detach: (() => void) | null = null;
-        let cancelled = false;
-
-        async function finish(result: SsoReturn) {
-            if ('error' in result) {
-                setAppSsoError(ssoMessageFor(result.error));
-                return;
-            }
-            setAppSsoError(null);
-            try {
-                await exchangeSsoCode(result.code, result.verifier);
-                await completeLogin();
-            } catch {
-                setAppSsoError(SSO_MESSAGES.failed);
-            }
-        }
-
-        void import('@/native/sso').then(async ({listenForSsoReturn}) => {
-            const stop = await listenForSsoReturn((result) => void finish(result));
-            if (cancelled) stop();
-            else detach = stop;
-        });
-        return () => {
-            cancelled = true;
-            detach?.();
-        };
-    }, [completeLogin]);
-
-    const startAppSso = async () => {
-        setAppSsoError(null);
-        try {
-            const {startSso} = await import('@/native/sso');
-            await startSso(appSsoLoginUrl);
-        } catch {
-            setAppSsoError('Could not open the sign-in page. Try again.');
-        }
-    };
 
   const handleLogin = async (values: { username: string; password: string; totp?: string }) => {
     try {
@@ -171,8 +128,7 @@ export default function LoginPage() {
                       size="large"
                       block
                       icon={<LoginOutlined/>}
-                      href={isNative ? undefined : ssoLoginUrl(returnTo === '/' ? null : returnTo)}
-                      onClick={isNative ? () => void startAppSso() : undefined}
+                      href={ssoLoginUrl(returnTo === '/' ? null : returnTo)}
                       style={{borderRadius: 10, height: 44}}
                   >
                       {sso.label}

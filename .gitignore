@@ -24,5 +24,3 @@ coverage
 *.sln
 *.sw?
 
-android/.gradle
-android/local.properties

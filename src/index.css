@@ -7,9 +7,8 @@
   --sidebar-collapsed-width: 0px;
   --header-height: 60px;
   --tab-bar-height: 60px;
-  /* Capacitor injects the --safe-area-inset-* values on Android, where env() can read zero. */
-  --safe-top: var(--safe-area-inset-top, env(safe-area-inset-top, 0px));
-  --safe-bottom: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
 
   --radius-lg: 12px;
   --radius-md: 10px;

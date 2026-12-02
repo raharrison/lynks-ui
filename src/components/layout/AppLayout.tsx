@@ -5,7 +5,6 @@ import AppHeader from './AppHeader';
 import AppSidebar from './AppSidebar';
 import MobileTabBar from './MobileTabBar';
 import {entryCreatePath} from '@/utils/format';
-import {useAndroidBack} from '@/hooks/useAndroidBack';
 import {useKeyboardOpen} from '@/hooks/useKeyboardOpen';
 
 const SHORTCUT_GROUPS = [
@@ -147,7 +146,6 @@ export default function AppLayout() {
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const { pathname } = useLocation();
   useKeyboardShortcuts(() => setShortcutsOpen(true));
-    useAndroidBack();
     useKeyboardOpen();
   const showTabBar = !FOCUSED_PAGE.test(pathname);
   const shellClass = showTabBar ? 'app-shell app-shell--tabbed'
@@ -157,7 +155,7 @@ export default function AppLayout() {
     <Layout className={shellClass} style={{ minHeight: '100vh' }}>
       <AppHeader />
       <Layout>
-        <AppSidebar edgeSwipe={showTabBar} />
+        <AppSidebar />
         <Layout.Content className="app-content">
           <div style={{ maxWidth: 1200, margin: '0 auto' }}>
             <Outlet />

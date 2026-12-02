@@ -22,7 +22,6 @@ import type {ThemeMode} from '@/stores/themeStore';
 import {useThemeStore} from '@/stores/themeStore';
 import {useUnreadCount} from '@/hooks/useUnreadCount';
 import {entryCreatePath} from '@/utils/format';
-import {haptic} from '@/lib/haptics';
 import {APP_VERSION} from '@/lib/version';
 import {CREATE_ITEMS, useSignOut} from './navigation';
 
@@ -37,7 +36,6 @@ function TabButton({label, active, onClick, children}: {
     return (
         <button type="button" className={`tab-bar-item${active ? ' tab-bar-item--active' : ''}`}
                 onClick={() => {
-                    haptic('tick');
                     onClick();
                 }}
                 aria-label={label} aria-current={active ? 'page' : undefined}>
@@ -138,7 +136,6 @@ export default function MobileTabBar() {
                     <AppstoreOutlined/>
                 </TabButton>
                 <button type="button" className="tab-bar-create" aria-label="Create" onClick={() => {
-                    haptic('tick');
                     setSheet('create');
                 }}>
                     <PlusOutlined/>

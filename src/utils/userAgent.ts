@@ -1,5 +1,6 @@
 const BROWSERS: [RegExp, string][] = [
-    // the Android WebView, which is only ever the Lynks app
+    // the native app, and the Capacitor shell's WebView before it
+    [/^Lynks-Android\//, 'Lynks app'],
     [/; wv\)/, 'Lynks app'],
     [/Edg\//, 'Edge'],
     [/OPR\//, 'Opera'],
@@ -23,5 +24,6 @@ export function describeUserAgent(userAgent: string | null): string {
     const browser = BROWSERS.find(([pattern]) => pattern.test(userAgent))?.[1];
     const system = SYSTEMS.find(([pattern]) => pattern.test(userAgent))?.[1];
     if (browser && system) return `${browser} on ${system}`;
+    if (browser === 'Lynks app') return 'Lynks app on Android';
     return browser ?? system ?? userAgent;
 }

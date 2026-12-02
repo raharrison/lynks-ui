@@ -1,5 +1,5 @@
 const BROWSERS: [RegExp, string][] = [
-    // the native app, and the Capacitor shell's WebView before it
+    // the native app, and sessions still open from the WebView app it replaced
     [/^Lynks-Android\//, 'Lynks app'],
     [/; wv\)/, 'Lynks app'],
     [/Edg\//, 'Edge'],
